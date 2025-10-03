@@ -1,0 +1,111 @@
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    .btn-primary {
+        @apply bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-secondary transition duration-300;
+    }
+    
+    .btn-secondary {
+        @apply bg-gray-200 text-gray-800 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-300 transition duration-300;
+    }
+    
+    .nav-link {
+        @apply transition duration-300;
+    }
+    
+    .feature-card {
+        @apply bg-white p-6 rounded-lg shadow-lg text-center;
+    }
+    
+    .slider-nav {
+        @apply absolute top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-2;
+    }
+    
+    .slider-nav-prev {
+        @apply left-0 rounded-r-lg;
+    }
+    
+    .slider-nav-next {
+        @apply right-0 rounded-l-lg;
+    }
+    
+    .page-section {
+        @apply py-12 fade-in;
+    }
+    
+    .product-card {
+        @apply bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition duration-300;
+    }
+    
+    .music-gradient {
+        @apply bg-gradient-to-r from-purple-600 to-indigo-700;
+    }
+}
+
+@layer utilities {
+    .fade-in {
+        animation: fadeIn 0.5s;
+    }
+    
+    .cart-badge {
+        @apply absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-content text-xs;
+    }
+    
+    .mobile-cart-badge {
+        @apply ml-2 bg-primary text-white rounded-full w-6 h-6 flex items-center justify-center text-xs;
+    }
+    
+    .hover-lift {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    
+    .hover-lift:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Специальные стили для музыкальной тематики */
+.instrument-category {
+    @apply transition-all duration-300 transform hover:scale-105;
+}
+
+.music-icon {
+    @apply text-4xl mb-4 text-primary;
+}
+
+/* Адаптивные улучшения */
+@media (max-width: 768px) {
+    .product-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+    
+    .music-hero {
+        padding: 2rem 1rem;
+    }
+}
+
+/* Анимация появления для элементов каталога */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.product-card {
+    animation: slideUp 0.5s ease-out;
+}

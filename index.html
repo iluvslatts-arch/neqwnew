@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hirasawa - Премиум музыкальные инструменты</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#dc2626',
+                        secondary: '#b91c1c',
+                        accent: '#d97706',
+                        dark: '#0f172a',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .slider {
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(220, 38, 38, 0.3); }
+            to { box-shadow: 0 0 30px rgba(220, 38, 38, 0.6); }
+        }
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .notification {
+            animation: slideInRight 0.3s ease-out;
+        }
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-light font-sans antialiased">
+    <!-- Навигационная панель -->
+    <nav class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="relative">
+                        <div class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center shadow-lg">
+                            <i class="fas fa-guitar text-white text-lg"></i>
+                        </div>
+                        <div class="absolute -inset-1 bg-primary/20 rounded-xl blur-sm"></div>
+                    </div>
+                    <span class="font-bold text-2xl bg-gradient-to-r from-dark to-primary bg-clip-text text-transparent">Hirasawa</span>
+                </div>
+
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#about" class="nav-link text-dark hover:text-primary px-3 py-2 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-primary/5">О нас</a>
+                        <a href="#catalog" class="nav-link text-dark hover:text-primary px-3 py-2 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-primary/5">Каталог</a>
+                        <a href="#contacts" class="nav-link text-dark hover:text-primary px-3 py-2 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-primary/5">Контакты</a>
+                        <div id="auth-buttons" class="flex space-x-3">
+                            <button id="login-btn" class="bg-transparent border border-primary text-primary px-6 py-2 rounded-xl text-sm font-medium hover:bg-primary hover:text-white transition-all duration-300">Вход</button>
+                            <button id="register-btn" class="bg-gradient-to-r from-primary to-secondary text-white px-6 py-2 rounded-xl text-sm font-medium hover:shadow-lg transition-all duration-300 transform hover:scale-105">Регистрация</button>
+                        </div>
+                        <div id="user-menu" class="hidden flex items-center space-x-4">
+                            <span id="user-name" class="text-dark text-sm font-medium"></span>
+                            <button id="cart-btn" class="relative text-dark hover:text-primary transition-colors duration-300">
+                                <div class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center hover:bg-primary hover:text-white transition-all duration-300">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <span id="cart-count" class="cart-badge hidden">0</span>
+                            </button>
+                            <button id="orders-btn" class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-dark hover:bg-primary hover:text-white transition-all duration-300">
+                                <i class="fas fa-clipboard-list"></i>
+                            </button>
+                            <button id="logout-btn" class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-dark hover:bg-red-500 hover:text-white transition-all duration-300">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-dark hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Мобильное меню -->
+        <div id="mobile-menu" class="md:hidden hidden glass-effect rounded-b-2xl mx-4 -mt-2">
+            <div class="px-4 pt-2 pb-4 space-y-2">
+                <a href="#about" class="nav-link text-dark hover:text-primary block px-4 py-3 rounded-xl text-base font-medium transition-all duration-300 hover:bg-white/50">О нас</a>
+                <a href="#catalog" class="nav-link text-dark hover:text-primary block px-4 py-3 rounded-xl text-base font-medium transition-all duration-300 hover:bg-white/50">Каталог</a>
+                <a href="#contacts" class="nav-link text-dark hover:text-primary block px-4 py-3 rounded-xl text-base font-medium transition-all duration-300 hover:bg-white/50">Контакты</a>
+                <div id="mobile-auth-buttons" class="pt-4 pb-2 border-t border-gray-200/50 space-y-2">
+                    <button id="mobile-login-btn" class="w-full bg-transparent border border-primary text-primary px-4 py-3 rounded-xl text-base font-medium hover:bg-primary hover:text-white transition-all duration-300">Вход</button>
+                    <button id="mobile-register-btn" class="w-full bg-gradient-to-r from-primary to-secondary text-white px-4 py-3 rounded-xl text-base font-medium hover:shadow-lg transition-all duration-300">Регистрация</button>
+                </div>
+                <div id="mobile-user-menu" class="hidden pt-4 pb-2 border-t border-gray-200/50 space-y-2">
+                    <div class="flex items-center px-4 py-2">
+                        <span id="mobile-user-name" class="text-dark text-base font-medium"></span>
+                    </div>
+                    <button id="mobile-cart-btn" class="text-dark hover:text-primary w-full text-left px-4 py-3 rounded-xl text-base font-medium flex items-center justify-between transition-all duration-300 hover:bg-white/50">
+                        <div class="flex items-center">
+                            <i class="fas fa-shopping-cart mr-3"></i> Корзина
+                        </div>
+                        <span id="mobile-cart-count" class="bg-primary text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hidden">0</span>
+                    </button>
+                    <button id="mobile-orders-btn" class="text-dark hover:text-primary w-full text-left px-4 py-3 rounded-xl text-base font-medium transition-all duration-300 hover:bg-white/50">
+                        <i class="fas fa-clipboard-list mr-3"></i> Мои заказы
+                    </button>
+                    <button id="mobile-logout-btn" class="text-dark hover:text-red-500 w-full text-left px-4 py-3 rounded-xl text-base font-medium transition-all duration-300 hover:bg-red-50">
+                        <i class="fas fa-sign-out-alt mr-3"></i> Выход
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section id="about" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-primary/10 via-secondary/5 to-accent/5"></div>
+            <div class="absolute top-0 left-0 w-72 h-72 bg-primary/20 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl"></div>
+            <div class="absolute bottom-0 right-0 w-96 h-96 bg-secondary/20 rounded-full translate-x-1/2 translate-y-1/2 blur-3xl"></div>
+            
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center fade-in">
+                <div class="mb-8">
+                    <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                        <span class="gradient-text">Hirasawa</span>
+                        <br>
+                        <span class="text-dark">Искусство звука</span>
+                    </h1>
+                    <p class="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                        Японское качество и премиальные музыкальные инструменты для истинных ценителей
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
+                    <button onclick="app.showPage('catalog')" class="group bg-gradient-to-r from-primary to-secondary text-white px-8 py-4 rounded-2xl font-semibold hover:shadow-2xl transition-all duration-300 transform hover:scale-105 hover:animate-glow">
+                        <span class="flex items-center">
+                            Исследовать каталог
+                            <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform duration-300"></i>
+                        </span>
+                    </button>
+                    <button onclick="app.showPage('contacts')" class="group border-2 border-dark text-dark px-8 py-4 rounded-2xl font-semibold hover:bg-dark hover:text-white transition-all duration-300">
+                        <span class="flex items-center">
+                            Посетить салон
+                            <i class="fas fa-map-marker-alt ml-2 group-hover:scale-110 transition-transform duration-300"></i>
+                        </span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-2xl mx-auto">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-primary mb-2">25+</div>
+                        <div class="text-gray-600">Лет на рынке</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-secondary mb-2">10K+</div>
+                        <div class="text-gray-600">Довольных клиентов</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-accent mb-2">300+</div>
+                        <div class="text-gray-600">Эксклюзивных брендов</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-primary mb-2">24/7</div>
+                        <div class="text-gray-600">Поддержка</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="absolute top-20 left-10 animate-float hidden lg:block">
+                <div class="w-20 h-20 bg-white rounded-2xl shadow-2xl flex items-center justify-center">
+                    <i class="fas fa-guitar text-2xl text-primary"></i>
+                </div>
+            </div>
+            <div class="absolute top-40 right-20 animate-float hidden lg:block" style="animation-delay: 2s;">
+                <div class="w-16 h-16 bg-white rounded-2xl shadow-2xl flex items-center justify-center">
+                    <i class="fas fa-drum text-xl text-secondary"></i>
+                </div>
+            </div>
+            <div class="absolute bottom-40 left-20 animate-float hidden lg:block" style="animation-delay: 4s;">
+                <div class="w-14 h-14 bg-white rounded-2xl shadow-2xl flex items-center justify-center">
+                    <i class="fas fa-music text-lg text-accent"></i>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl md:text-5xl font-bold text-dark mb-4">Эксклюзивные новинки</h2>
+                    <p class="text-xl text-gray-600 max-w-2xl mx-auto">Ограниченные серии и эксклюзивные модели от японских мастеров</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-gray-50 to-white rounded-3xl shadow-xl p-8 mb-12 border border-gray-100">
+                    <div class="relative overflow-hidden rounded-2xl">
+                        <div id="slider-container" class="slider flex transition-transform duration-500">
+                            <!-- Слайды будут добавлены через JavaScript -->
+                        </div>
+                        <button id="slider-prev" class="absolute left-4 top-1/2 transform -translate-y-1/2 w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-dark hover:bg-white hover:shadow-lg transition-all duration-300">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button id="slider-next" class="absolute right-4 top-1/2 transform -translate-y-1/2 w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-dark hover:bg-white hover:shadow-lg transition-all duration-300">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div id="slider-indicators" class="flex justify-center mt-6 space-x-3">
+                        <!-- Индикаторы слайдов -->
+                    </div>
+                </div>
+             
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="group bg-gradient-to-br from-white to-gray-50 p-8 rounded-2xl shadow-lg hover-lift border border-gray-100">
+                        <div class="w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-2xl flex items-center justify-center text-white text-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-dark mb-4">Японское качество</h3>
+                        <p class="text-gray-600 leading-relaxed">Инструменты ручной работы от лучших мастеров Японии</p>
+                    </div>
+                    <div class="group bg-gradient-to-br from-white to-gray-50 p-8 rounded-2xl shadow-lg hover-lift border border-gray-100">
+                        <div class="w-16 h-16 bg-gradient-to-br from-secondary to-red-800 rounded-2xl flex items-center justify-center text-white text-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-dark mb-4">Пожизненная гарантия</h3>
+                        <p class="text-gray-600 leading-relaxed">Пожизненная гарантия на все инструменты премиум-класса</p>
+                    </div>
+                    <div class="group bg-gradient-to-br from-white to-gray-50 p-8 rounded-2xl shadow-lg hover-lift border border-gray-100">
+                        <div class="w-16 h-16 bg-gradient-to-br from-accent to-orange-600 rounded-2xl flex items-center justify-center text-white text-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-dark mb-4">Бесплатная доставка</h3>
+                        <p class="text-gray-600 leading-relaxed">Бесплатная доставка по всему миру с полной страховкой</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="catalog" class="py-20 bg-gray-50 fade-in hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h1 class="text-4xl md:text-5xl font-bold text-dark mb-4">Каталог инструментов</h1>
+                    <p class="text-xl text-gray-600 max-w-2xl mx-auto">Эксклюзивная коллекция премиальных музыкальных инструментов</p>
+                </div>
+
+                <!-- Фильтры и сортировка -->
+                <div class="bg-white rounded-2xl shadow-lg p-8 mb-12 border border-gray-100">
+                    <div class="flex flex-col lg:flex-row justify-between items-center space-y-6 lg:space-y-0">
+                        <div class="flex flex-wrap gap-3 justify-center">
+                            <button class="category-filter bg-gradient-to-r from-primary to-secondary text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg" data-category="all">
+                                Все товары
+                            </button>
+                            <button class="category-filter bg-white border-2 border-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:border-primary hover:text-primary transition-all duration-300" data-category="guitars">
+                                Гитары
+                            </button>
+                            <button class="category-filter bg-white border-2 border-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:border-primary hover:text-primary transition-all duration-300" data-category="keyboards">
+                                Клавишные
+                            </button>
+                            <button class="category-filter bg-white border-2 border-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:border-primary hover:text-primary transition-all duration-300" data-category="drums">
+                                Ударные
+                            </button>
+                            <button class="category-filter bg-white border-2 border-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:border-primary hover:text-primary transition-all duration-300" data-category="strings">
+                                Струнные
+                            </button>
+                            <button class="category-filter bg-white border-2 border-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:border-primary hover:text-primary transition-all duration-300" data-category="wind">
+                                Духовые
+                            </button>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <label for="sort-select" class="text-gray-700 font-medium whitespace-nowrap">Сортировать:</label>
+                            <select id="sort-select" class="bg-white border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-colors duration-300">
+                                <option value="newest">По новизне</option>
+                                <option value="year">По году</option>
+                                <option value="name">По названию</option>
+                                <option value="price">По цене</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Карточки товаров -->
+                <div id="products-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                    <!-- Товары будут добавлены через JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <section id="product-page" class="py-20 bg-white fade-in hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <button id="back-to-catalog" class="mb-8 group text-primary hover:text-secondary flex items-center transition-colors duration-300">
+                    <i class="fas fa-arrow-left mr-3 group-hover:-translate-x-1 transition-transform duration-300"></i> 
+                    Вернуться к каталогу
+                </button>
+                <div id="product-details" class="bg-gradient-to-br from-gray-50 to-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
+                    <!-- Детали товара будут добавлены через JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <section id="contacts" class="py-20 bg-gray-50 fade-in hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h1 class="text-4xl md:text-5xl font-bold text-dark mb-4">Наши салоны</h1>
+                    <p class="text-xl text-gray-600 max-w-2xl mx-auto">Посетите наши эксклюзивные салоны для личной консультации</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <!-- Карта -->
+                    <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+                        <iframe
+                            src="https://yandex.ru/map-widget/v1/?ll=47.285393%2C56.137177&z=17.3&mode=search&text=%D0%92%D0%BE%D0%BA%D0%B7%D0%B0%D0%BB%2C%20%D0%A7%D0%B5%D0%B1%D0%BE%D0%BA%D1%81%D0%B0%D1%80%D1%8B&source=constructor"
+                            class="w-full h-full border-0"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            title="Карта — главный салон Hirasawa в Чебоксарах"
+                        ></iframe>
+                    </div>
+
+                    <!-- Контактная информация -->
+                    <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+                        <h2 class="text-3xl font-bold text-dark mb-8">Контактные данные</h2>
+                        <div class="space-y-6">
+                            <div class="flex items-start group">
+                                <div class="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center text-white mr-4 group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-dark text-lg mb-1">Главный салон:</h3>
+                                    <p class="text-gray-600">Чебоксары, ул. Декабристов, д. 17</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start group">
+                                <div class="w-12 h-12 bg-gradient-to-br from-secondary to-red-800 rounded-xl flex items-center justify-center text-white mr-4 group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-dark text-lg mb-1">Телефон:</h3>
+                                    <p class="text-gray-600">+7 (777)-777-77-77</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start group">
+                                <div class="w-12 h-12 bg-gradient-to-br from-accent to-orange-600 rounded-xl flex items-center justify-center text-white mr-4 group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-dark text-lg mb-1">Email:</h3>
+                                    <p class="text-gray-600">info@hirasawa.ru</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start group">
+                                <div class="w-12 h-12 bg-gradient-to-br from-primary to-red-600 rounded-xl flex items-center justify-center text-white mr-4 group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-dark text-lg mb-1">Время работы:</h3>
+                                    <p class="text-gray-600">Пн-Сб: 10:00-20:00<br>Вс: 11:00-18:00</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Дополнительная информация -->
+                        <div class="mt-8 p-6 bg-gradient-to-br from-primary/10 to-secondary/5 rounded-2xl border border-primary/20">
+                            <h3 class="text-xl font-semibold text-dark mb-4">Услуги салона:</h3>
+                            <ul class="text-gray-700 space-y-2">
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-primary mr-3"></i>
+                                    Персональные консультации мастеров
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-primary mr-3"></i>
+                                    Профессиональная настройка инструментов
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-primary mr-3"></i>
+                                    Эксклюзивные мастер-классы
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-primary mr-3"></i>
+                                    Сервисное обслуживание
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-primary mr-3"></i>
+                                    Международная доставка
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cart" class="py-20 bg-white fade-in hidden">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h1 class="text-4xl md:text-5xl font-bold text-dark mb-4">Корзина</h1>
+                    <p class="text-xl text-gray-600">Ваши выбранные инструменты</p>
+                </div>
+
+                <div id="cart-items" class="bg-gradient-to-br from-gray-50 to-white rounded-2xl shadow-xl p-8 mb-8 border border-gray-100">
+                    <!-- Товары в корзине будут добавлены через JavaScript -->
+                    <div id="empty-cart-message" class="text-center py-12">
+                        <div class="w-24 h-24 bg-gray-200 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-shopping-cart text-3xl text-gray-400"></i>
+                        </div>
+                        <p class="text-2xl text-gray-500 mb-4">Ваша корзина пуста</p>
+                        <button onclick="app.showPage('catalog')" class="bg-gradient-to-r from-primary to-secondary text-white px-8 py-3 rounded-xl font-semibold hover:shadow-lg transition-all duration-300">
+                            Перейти к покупкам
+                        </button>
+                    </div>
+                </div>
+
+                <div id="cart-summary" class="bg-gradient-to-br from-gray-50 to-white rounded-2xl shadow-xl p-8 border border-gray-100 hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-dark">Итого:</h2>
+                        <span id="cart-total" class="text-3xl font-bold text-primary">0 ₽</span>
+                    </div>
+                    <div class="mb-6">
+                        <label for="password-confirm" class="block text-gray-700 font-medium mb-3">Подтвердите пароль для оформления заказа:</label>
+                        <input type="password" id="password-confirm" class="w-full bg-white border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-colors duration-300" placeholder="Введите ваш пароль">
+                        <p id="password-error" class="text-red-500 text-sm mt-2 hidden">Неверный пароль</p>
+                    </div>
+                    <button id="checkout-btn" class="w-full bg-gradient-to-r from-primary to-secondary text-white py-4 rounded-xl font-semibold text-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105">
+                        Оформить заказ
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="orders" class="py-20 bg-gray-50 fade-in hidden">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h1 class="text-4xl md:text-5xl font-bold text-dark mb-4">Мои заказы</h1>
+                    <p class="text-xl text-gray-600">История ваших покупок</p>
+                </div>
+
+                <div id="orders-list" class="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+                    <!-- Заказы будут добавлены через JavaScript -->
+                    <div id="empty-orders-message" class="text-center py-12">
+                        <div class="w-24 h-24 bg-gray-200 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-clipboard-list text-3xl text-gray-400"></i>
+                        </div>
+                        <p class="text-2xl text-gray-500 mb-4">У вас пока нет заказов</p>
+                        <button onclick="app.showPage('catalog')" class="bg-gradient-to-r from-primary to-secondary text-white px-8 py-3 rounded-xl font-semibold hover:shadow-lg transition-all duration-300">
+                            Сделать первый заказ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Модальные окна -->
+    
+    <!-- Модальное окно входа -->
+    <div id="login-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full mx-4 p-8 transform transition-all duration-300 scale-95">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-dark">Вход в аккаунт</h2>
+                <button id="close-login-modal" class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500 hover:bg-red-500 hover:text-white transition-all duration-300">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="login-form">
+                <div class="mb-6">
+                    <label for="login-username" class="block text-gray-700 font-medium mb-3">Логин</label>
+                    <input type="text" id="login-username" class="w-full bg-white border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-colors duration-300" required>
+                </div>
+                <div class="mb-8">
+                    <label for="login-password" class="block text-gray-700 font-medium mb-3">Пароль</label>
+                    <input type="password" id="login-password" class="w-full bg-white border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-colors duration-300" required>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-primary to-secondary text-white py-4 rounded-xl font-semibold text-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105">
+                    Войти
+                </button>
+            </form>
+            <p class="text-center mt-6 text-gray-600">
+                Нет аккаунта? 
+                <button id="switch-to-register" class="text-primary hover:text-secondary font-semibold transition-colors duration-300">Зарегистрироваться</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Модальное окно регистрации -->
+    <div id="register-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full mx-4 p-8 transform transition-all duration-300 scale-95 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-dark">Регистрация</h2>
+                <button id="close-register-modal" class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500 hover:bg-red-500 hover:text-white transition-all duration-300">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="register-form">
+                <div class="mb-4">
+                    <label for="reg-name" class="block text-gray-700 font-medium mb-2">Имя *</label>
+                    <input type="text" id="reg-name" class="w-full bg-white border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-colors duration-300" required>
+                    <p id="name-error" class="text-red-500 text-sm mt-2 hidden">Разрешены только кириллица, пробел и тире</p>
+                </div>
+                <div class="mb-4">
+                    <label for="reg-surname" class="block text-gray-700 font-medium mb-2">Фамилия *</label>
+                    <input type="text" id="reg-surname" class="w-full bg-white border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-colors duration-300" required>
+                    <p id="surname-error" class="text-red-500 text-sm mt-2 hidden">Разрешены только кириллица, пробел и тире</p>
+                </div>
+                <div class="mb-4">
+                    <label for="reg-patronymic" class="block text-gray-700 font-medium mb-2">Отчество</label>
+                    <input type="text" id="reg-patronymic" class="w-full bg-white border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-colors duration-300">
+                    <p id="patronymic-error" class="text-red-500 text-sm mt-2 hidden">Разрешены только кириллица, пробел и тире</p>
+                </div>
+                <div class="mb-4">
+                    <label for="reg-login" class="block text-gray-700 font-medium mb-2">Логин *</label>
+                    <input type="text" id="reg-login" class="w-full bg-white border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-colors duration-300" required>
+                    <p id="login-error" class="text-red-500 text-sm mt-2 hidden">Логин должен содержать только латиницу, цифры и тире</p>
+                </div>
+                <div class="mb-4">
+                    <label for="reg-email" class="block text-gray-700 font-medium mb-2">Email *</label>
+                    <input type="email" id="reg-email" class="w-full bg-white border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-colors duration-300" required>
+                    <p id="email-error" class="text-red-500 text-sm mt-2 hidden">Введите корректный email</p>
+                </div>
+                <div class="mb-4">
+                    <label for="reg-password" class="block text-gray-700 font-medium mb-2">Пароль *</label>
+                    <input type="password" id="reg-password" class="w-full bg-white border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-colors duration-300" required>
+                    <p id="password-length-error" class="text-red-500 text-sm mt-2 hidden">Пароль должен содержать не менее 6 символов</p>
+                </div>
+                <div class="mb-6">
+                    <label for="reg-password-repeat" class="block text-gray-700 font-medium mb-2">Повторите пароль *</label>
+                    <input type="password" id="reg-password-repeat" class="w-full bg-white border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-colors duration-300" required>
+                    <p id="password-match-error" class="text-red-500 text-sm mt-2 hidden">Пароли не совпадают</p>
+                </div>
+                <div class="mb-6">
+                    <label class="flex items-center">
+                        <input type="checkbox" id="reg-rules" class="rounded text-primary focus:ring-primary border-2 border-gray-300" required>
+                        <span class="ml-3 text-gray-700">Я согласен с правилами регистрации</span>
+                    </label>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-primary to-secondary text-white py-4 rounded-xl font-semibold text-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105">
+                    Зарегистрироваться
+                </button>
+            </form>
+            <p class="text-center mt-6 text-gray-600">
+                Уже есть аккаунт? 
+                <button id="switch-to-login" class="text-primary hover:text-secondary font-semibold transition-colors duration-300">Войти</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Модальное окно подтверждения заказа -->
+    <div id="order-success-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full mx-4 p-8 text-center transform transition-all duration-300 scale-95">
+            <div class="w-20 h-20 bg-green-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-check text-white text-2xl"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-dark mb-4">Заказ успешно оформлен!</h2>
+            <p class="text-gray-600 mb-2">Номер вашего заказа:</p>
+            <p class="text-2xl font-semibold text-primary mb-8" id="order-number"></p>
+            <button id="close-order-modal" class="w-full bg-gradient-to-r from-primary to-secondary text-white py-4 rounded-xl font-semibold text-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105">
+                Хорошо
+            </button>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <footer class="bg-dark text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
+                            <i class="fas fa-guitar text-white text-lg"></i>
+                        </div>
+                        <span class="font-bold text-2xl text-white">Hirasawa</span>
+                    </div>
+                    <p class="text-gray-400 text-lg leading-relaxed max-w-md">
+                        Японское искусство звука. Эксклюзивные музыкальные инструменты ручной работы для истинных ценителей.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-6">Навигация</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#about" class="text-gray-400 hover:text-white transition-colors duration-300">О нас</a></li>
+                        <li><a href="#catalog" class="text-gray-400 hover:text-white transition-colors duration-300">Каталог</a></li>
+                        <li><a href="#contacts" class="text-gray-400 hover:text-white transition-colors duration-300">Контакты</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors duration-300">Мастер-классы</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-6">Контакты</h3>
+                    <ul class="space-y-3 text-gray-400">
+                        <li class="flex items-center">
+                            <i class="fas fa-map-marker-alt mr-3 text-primary"></i>
+                            Чебоксары, ул. Декабристов, д. 17
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone mr-3 text-primary"></i>
+                            +7 (777)-777-77-77
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope mr-3 text-primary"></i>
+                            info@hirasawa.ru
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-center md:text-left">© 2025 Hirasawa. Все права защищены.</p>
+                <div class="flex space-x-4 mt-4 md:mt-0">
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-xl flex items-center justify-center text-gray-400 hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-xl flex items-center justify-center text-gray-400 hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-xl flex items-center justify-center text-gray-400 hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Конвертер валют
+        const JPY_TO_RUB_RATE = 0.55;
+        
+        const convertToRubles = (yenPrice) => {
+            return Math.round(yenPrice * JPY_TO_RUB_RATE);
+        };
+
+        const formatRubles = (price) => {
+            return new Intl.NumberFormat('ru-RU').format(price) + ' ₽';
+        };
+
+        // Данные для демонстрации с реальными фотографиями
+        const products = [
+            {
+                id: 1,
+                name: "Gibson Les Paul Standard",
+                price: convertToRubles(35900),
+                originalPrice: 35900,
+                category: "guitars",
+                image: "./img/guitar1.jpg",
+                description: "Легендарная электрогитара с хамбакерами, эталон рок-звучания",
+                characteristics: {
+                    country: "США",
+                    year: 2023,
+                    model: "Les Paul Standard",
+                    material: "Красное дерево/Клен",
+                    frets: "22",
+                    pickups: "Burstbucker"
+                },
+                stock: 2
+            },
+            {
+                id: 2,
+                name: "Fender Stratocaster American",
+                price: convertToRubles(28900),
+                originalPrice: 28900,
+                category: "guitars",
+                image: "./img/guitar2.jpg",
+                description: "Классическая стратокастер с тремя синглами",
+                characteristics: {
+                    country: "США",
+                    year: 2023,
+                    model: "American Professional II",
+                    material: "Ольха",
+                    frets: "22",
+                    pickups: "V-Mod II"
+                },
+                stock: 5
+            },
+            {
+                id: 3,
+                name: "Yamaha C3X Grand Piano",
+                price: convertToRubles(125000),
+                originalPrice: 125000,
+                category: "keyboards",
+                image: "./img/piano1.jpg",
+                description: "Концертный рояль премиум-класса",
+                characteristics: {
+                    country: "Япония",
+                    year: 2023,
+                    model: "C3X PE",
+                    length: "186 см",
+                    keys: "88",
+                    finish: "Полированный черный"
+                },
+                stock: 1
+            },
+            {
+                id: 4,
+                name: "Roland Fantom-8",
+                price: convertToRubles(45900),
+                originalPrice: 45900,
+                category: "keyboards",
+                image: "./img/keyboard1.jpg",
+                description: "Флагманская рабочая станция",
+                characteristics: {
+                    country: "Япония",
+                    year: 2023,
+                    model: "Fantom-8",
+                    keys: "88 взвешенных",
+                    voices: "2000+",
+                    display: "8-дюймовый сенсорный"
+                },
+                stock: 3
+            },
+            {
+                id: 5,
+                name: "Pearl Masters Maple",
+                price: convertToRubles(68900),
+                originalPrice: 68900,
+                category: "drums",
+                image: "./img/bam1.jpg",
+                description: "Профессиональная барабанная установка",
+                characteristics: {
+                    country: "Тайвань",
+                    year: 2023,
+                    model: "Masters Maple Complete",
+                    configuration: "6+1",
+                    material: "Клен",
+                    finish: "Natural Wood"
+                },
+                stock: 2
+            },
+            {
+                id: 6,
+                name: "Roland VAD706",
+                price: convertToRubles(78900),
+                originalPrice: 78900,
+                category: "drums",
+                image: "./img/bam2.jpg",
+                description: "Акустический вид, электронная начинка",
+                characteristics: {
+                    country: "Япония",
+                    year: 2023,
+                    model: "VAD706",
+                    pads: "7",
+                    sounds: "1000+",
+                    module: "TD-50X"
+                },
+                stock: 1
+            },
+            {
+                id: 7,
+                name: "Stradivarius Violin Copy",
+                price: convertToRubles(95000),
+                originalPrice: 95000,
+                category: "strings",
+                image: "./img/string2.jpg",
+                description: "Точная копия скрипки Страдивари",
+                characteristics: {
+                    country: "Италия",
+                    year: 2023,
+                    model: "Stradivarius Copy",
+                    size: "4/4",
+                    material: "Ель/Клен",
+                    age: "Новая"
+                },
+                stock: 1
+            },
+            {
+                id: 8,
+                name: "Yamaha YAS-82EX",
+                price: convertToRubles(58900),
+                originalPrice: 58900,
+                category: "wind",
+                image: "./img/wind2.jpg",
+                description: "Профессиональный альтовый саксофон",
+                characteristics: {
+                    country: "Япония",
+                    year: 2023,
+                    model: "YAS-82EX",
+                    key: "Eb",
+                    material: "Латунь с серебряным покрытием",
+                    features: "Новая механика"
+                },
+                stock: 2
+            }
+        ];
+
+        // Утилиты
+        const Storage = {
+            get: (key) => {
+                try {
+                    return JSON.parse(localStorage.getItem(key));
+                } catch {
+                    return null;
+                }
+            },
+            set: (key, value) => {
+                localStorage.setItem(key, JSON.stringify(value));
+            },
+            remove: (key) => {
+                localStorage.removeItem(key);
+            }
+        };
+
+        const Validators = {
+            name: (value) => /^[а-яА-ЯёЁ\s-]+$/.test(value),
+            login: (value) => /^[a-zA-Z0-9-]+$/.test(value),
+            email: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+            password: (value) => value.length >= 6
+        };
+
+        const Formatters = {
+            price: (price) => formatRubles(price)
+        };
+
+        const Notifications = {
+            show: (message, type = 'success') => {
+                const notification = document.createElement('div');
+                notification.className = `fixed top-4 right-4 px-6 py-4 rounded-2xl shadow-2xl z-50 notification ${
+                    type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+                }`;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+        };
+
+        // Классы приложения
+        class AuthManager {
+            constructor() {
+                this.currentUser = Storage.get('currentUser');
+            }
+            
+            validateRegistration(formData) {
+                const errors = {};
+                
+                if (!Validators.name(formData.name)) {
+                    errors.name = 'Разрешены только кириллица, пробел и тире';
+                }
+                
+                if (!Validators.name(formData.surname)) {
+                    errors.surname = 'Разрешены только кириллица, пробел и тире';
+                }
+                
+                if (formData.patronymic && !Validators.name(formData.patronymic)) {
+                    errors.patronymic = 'Разрешены только кириллица, пробел и тире';
+                }
+                
+                if (!Validators.login(formData.login)) {
+                    errors.login = 'Логин должен содержать только латиницу, цифры и тире';
+                }
+                
+                if (!Validators.email(formData.email)) {
+                    errors.email = 'Введите корректный email';
+                }
+                
+                if (!Validators.password(formData.password)) {
+                    errors.password = 'Пароль должен содержать не менее 6 символов';
+                }
+                
+                if (formData.password !== formData.passwordRepeat) {
+                    errors.passwordRepeat = 'Пароли не совпадают';
+                }
+                
+                return errors;
+            }
+            
+            register(formData) {
+                const errors = this.validateRegistration(formData);
+                
+                if (Object.keys(errors).length > 0) {
+                    return { success: false, errors };
+                }
+                
+                this.currentUser = {
+                    id: Date.now(),
+                    name: `${formData.surname} ${formData.name} ${formData.patronymic || ''}`.trim(),
+                    login: formData.login,
+                    email: formData.email
+                };
+                
+                Storage.set('currentUser', this.currentUser);
+                
+                return { success: true };
+            }
+            
+            login(login, password) {
+                if (login && password) {
+                    this.currentUser = {
+                        id: 1,
+                        name: login,
+                        login: login
+                    };
+                    
+                    Storage.set('currentUser', this.currentUser);
+                    return true;
+                }
+                
+                return false;
+            }
+            
+            logout() {
+                this.currentUser = null;
+                Storage.remove('currentUser');
+            }
+            
+            isAuthenticated() {
+                return this.currentUser !== null;
+            }
+            
+            getCurrentUser() {
+                return this.currentUser;
+            }
+        }
+
+        class CartManager {
+            constructor() {
+                this.cart = Storage.get('cart') || [];
+                this.orders = Storage.get('orders') || [];
+            }
+            
+            addProduct(productId, products) {
+                const product = products.find(p => p.id === productId);
+                if (!product) return false;
+                
+                const existingItem = this.cart.find(item => item.productId === productId);
+                
+                if (existingItem) {
+                    if (existingItem.quantity < product.stock) {
+                        existingItem.quantity++;
+                    } else {
+                        Notifications.show('Нельзя добавить больше товара, чем есть в наличии', 'error');
+                        return false;
+                    }
+                } else {
+                    if (product.stock > 0) {
+                        this.cart.push({
+                            productId: productId,
+                            quantity: 1,
+                            price: product.price
+                        });
+                    } else {
+                        Notifications.show('Товара нет в наличии', 'error');
+                        return false;
+                    }
+                }
+                
+                this.save();
+                return true;
+            }
+            
+            updateQuantity(productId, change) {
+                const item = this.cart.find(item => item.productId === productId);
+                if (!item) return false;
+                
+                const newQuantity = item.quantity + change;
+                
+                if (newQuantity < 1) {
+                    this.removeProduct(productId);
+                    return true;
+                }
+                
+                item.quantity = newQuantity;
+                this.save();
+                return true;
+            }
+            
+            removeProduct(productId) {
+                this.cart = this.cart.filter(item => item.productId !== productId);
+                this.save();
+            }
+            
+            getTotal() {
+                return this.cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+            }
+            
+            getItemCount() {
+                return this.cart.reduce((total, item) => total + item.quantity, 0);
+            }
+            
+            createOrder(password) {
+                if (!password) {
+                    return { success: false, error: 'Введите пароль' };
+                }
+                
+                const order = {
+                    id: Date.now(),
+                    date: new Date().toLocaleDateString('ru-RU'),
+                    items: [...this.cart],
+                    total: this.getTotal()
+                };
+                
+                this.orders.push(order);
+                this.cart = [];
+                
+                this.save();
+                
+                return { success: true, order };
+            }
+            
+            save() {
+                Storage.set('cart', this.cart);
+                Storage.set('orders', this.orders);
+            }
+            
+            getCart() {
+                return this.cart;
+            }
+            
+            getOrders() {
+                return this.orders;
+            }
+        }
+
+        class Slider {
+            constructor(containerId, products) {
+                this.container = document.getElementById(containerId);
+                this.products = products.slice(0, 3);
+                this.currentSlide = 0;
+                this.autoPlayInterval = null;
+                
+                this.init();
+            }
+            
+            init() {
+                this.renderSlides();
+                this.renderIndicators();
+                this.startAutoPlay();
+            }
+            
+            renderSlides() {
+                this.container.innerHTML = this.products.map(product => `
+                    <div class="min-w-full flex-shrink-0 px-4">
+                        <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover-lift border border-gray-100">
+                            <img src="${product.image}" alt="${product.name}" class="w-full h-[500px] object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-semibold text-dark mb-3">${product.name}</h3>
+                                <p class="text-gray-600 mb-4">${product.description}</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-2xl font-bold text-primary">${Formatters.price(product.price)}</span>
+                                    <button class="view-product-btn bg-gradient-to-r from-primary to-secondary text-white px-6 py-2 rounded-xl font-semibold hover:shadow-lg transition-all duration-300" data-id="${product.id}">
+                                        Подробнее
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            renderIndicators() {
+                const indicatorsContainer = document.getElementById('slider-indicators');
+                if (indicatorsContainer) {
+                    indicatorsContainer.innerHTML = this.products.map((_, index) => `
+                        <button class="slider-indicator w-3 h-3 rounded-full transition-all duration-300 ${
+                            index === 0 ? 'bg-primary w-8' : 'bg-gray-300'
+                        }" data-index="${index}"></button>
+                    `).join('');
+                    
+                    indicatorsContainer.querySelectorAll('.slider-indicator').forEach((indicator, index) => {
+                        indicator.addEventListener('click', () => {
+                            this.goToSlide(index);
+                        });
+                    });
+                }
+            }
+            
+            goToSlide(index) {
+                this.currentSlide = index;
+                this.container.style.transform = `translateX(-${index * 100}%)`;
+                
+                document.querySelectorAll('.slider-indicator').forEach((indicator, i) => {
+                    indicator.classList.toggle('bg-primary', i === index);
+                    indicator.classList.toggle('bg-gray-300', i !== index);
+                    indicator.classList.toggle('w-8', i === index);
+                    indicator.classList.toggle('w-3', i !== index);
+                });
+            }
+            
+            next() {
+                this.goToSlide((this.currentSlide + 1) % this.products.length);
+            }
+            
+            prev() {
+                this.goToSlide((this.currentSlide - 1 + this.products.length) % this.products.length);
+            }
+            
+            startAutoPlay() {
+                this.autoPlayInterval = setInterval(() => {
+                    this.next();
+                }, 5000);
+            }
+            
+            stopAutoPlay() {
+                if (this.autoPlayInterval) {
+                    clearInterval(this.autoPlayInterval);
+                }
+            }
+        }
+
+        // Основной класс приложения
+        class HirasawaApp {
+            constructor() {
+                this.products = products;
+                this.authManager = new AuthManager();
+                this.cartManager = new CartManager();
+                this.slider = null;
+                
+                this.currentPage = 'about';
+                this.currentProductId = null;
+                this.currentSort = 'newest';
+                this.currentCategory = 'all';
+                
+                this.init();
+            }
+            
+            init() {
+                this.initSlider();
+                this.renderProducts();
+                this.setupEventListeners();
+                this.updateUI();
+            }
+            
+            initSlider() {
+                this.slider = new Slider('slider-container', this.products);
+                
+                document.getElementById('slider-prev').addEventListener('click', () => {
+                    this.slider.prev();
+                });
+                
+                document.getElementById('slider-next').addEventListener('click', () => {
+                    this.slider.next();
+                });
+                
+                document.addEventListener('click', (e) => {
+                    if (e.target.closest('.view-product-btn')) {
+                        const productId = parseInt(e.target.closest('.view-product-btn').dataset.id);
+                        this.showProductPage(productId);
+                    }
+                });
+            }
+            
+            setupEventListeners() {
+                // Навигация
+                document.addEventListener('click', (e) => {
+                    if (e.target.matches('.nav-link')) {
+                        e.preventDefault();
+                        const targetId = e.target.getAttribute('href').substring(1);
+                        this.showPage(targetId);
+                    }
+                });
+                
+                // Мобильное меню
+                document.getElementById('mobile-menu-button').addEventListener('click', () => this.toggleMobileMenu());
+                
+                // Авторизация
+                document.getElementById('login-btn').addEventListener('click', () => this.showModal('login'));
+                document.getElementById('register-btn').addEventListener('click', () => this.showModal('register'));
+                document.getElementById('mobile-login-btn').addEventListener('click', () => this.showModal('login'));
+                document.getElementById('mobile-register-btn').addEventListener('click', () => this.showModal('register'));
+                document.getElementById('logout-btn').addEventListener('click', () => this.logout());
+                document.getElementById('mobile-logout-btn').addEventListener('click', () => this.logout());
+                
+                // Корзина и заказы
+                document.getElementById('cart-btn').addEventListener('click', () => this.showPage('cart'));
+                document.getElementById('mobile-cart-btn').addEventListener('click', () => {
+                    this.showPage('cart');
+                    this.hideMobileMenu();
+                });
+                document.getElementById('orders-btn').addEventListener('click', () => this.showPage('orders'));
+                document.getElementById('mobile-orders-btn').addEventListener('click', () => {
+                    this.showPage('orders');
+                    this.hideMobileMenu();
+                });
+                
+                // Модальные окна
+                document.getElementById('close-login-modal').addEventListener('click', () => this.hideModal('login'));
+                document.getElementById('close-register-modal').addEventListener('click', () => this.hideModal('register'));
+                document.getElementById('switch-to-register').addEventListener('click', () => {
+                    this.hideModal('login');
+                    this.showModal('register');
+                });
+                document.getElementById('switch-to-login').addEventListener('click', () => {
+                    this.hideModal('register');
+                    this.showModal('login');
+                });
+                document.getElementById('close-order-modal').addEventListener('click', () => {
+                    document.getElementById('order-success-modal').classList.add('hidden');
+                });
+                
+                // Формы
+                document.getElementById('login-form').addEventListener('submit', (e) => this.handleLogin(e));
+                document.getElementById('register-form').addEventListener('submit', (e) => this.handleRegister(e));
+                
+                // Каталог
+                document.getElementById('back-to-catalog').addEventListener('click', () => this.showPage('catalog'));
+                document.querySelectorAll('.category-filter').forEach(filter => {
+                    filter.addEventListener('click', (e) => {
+                        const category = e.target.getAttribute('data-category');
+                        this.filterProducts(category);
+                    });
+                });
+                document.getElementById('sort-select').addEventListener('change', (e) => {
+                    this.currentSort = e.target.value;
+                    this.renderProducts();
+                });
+                
+                // Корзина
+                document.getElementById('checkout-btn').addEventListener('click', () => this.handleCheckout());
+            }
+            
+            toggleMobileMenu() {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            }
+            
+            hideMobileMenu() {
+                document.getElementById('mobile-menu').classList.add('hidden');
+            }
+            
+            showModal(type) {
+                const modal = document.getElementById(`${type}-modal`);
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.querySelector('div').classList.remove('scale-95');
+                }, 10);
+            }
+            
+            hideModal(type) {
+                const modal = document.getElementById(`${type}-modal`);
+                modal.querySelector('div').classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+            
+            showPage(pageId) {
+                document.querySelectorAll('main > section').forEach(section => {
+                    section.classList.add('hidden');
+                });
+                
+                document.getElementById(pageId).classList.remove('hidden');
+                this.currentPage = pageId;
+                
+                if (pageId === 'cart') {
+                    this.renderCart();
+                } else if (pageId === 'orders') {
+                    this.renderOrders();
+                }
+                
+                this.hideMobileMenu();
+            }
+            
+            showProductPage(productId) {
+                this.currentProductId = productId;
+                this.showPage('product-page');
+                this.renderProductDetails(productId);
+            }
+            
+            updateUI() {
+                const isAuthenticated = this.authManager.isAuthenticated();
+                const user = this.authManager.getCurrentUser();
+                
+                document.getElementById('auth-buttons').classList.toggle('hidden', isAuthenticated);
+                document.getElementById('user-menu').classList.toggle('hidden', !isAuthenticated);
+                document.getElementById('mobile-auth-buttons').classList.toggle('hidden', isAuthenticated);
+                document.getElementById('mobile-user-menu').classList.toggle('hidden', !isAuthenticated);
+                
+                if (isAuthenticated && user) {
+                    document.getElementById('user-name').textContent = user.name;
+                    document.getElementById('mobile-user-name').textContent = user.name;
+                }
+                
+                this.updateCartCount();
+            }
+            
+            updateCartCount() {
+                const count = this.cartManager.getItemCount();
+                const cartCount = document.getElementById('cart-count');
+                const mobileCartCount = document.getElementById('mobile-cart-count');
+                
+                if (count > 0) {
+                    cartCount.textContent = count;
+                    cartCount.classList.remove('hidden');
+                    mobileCartCount.textContent = count;
+                    mobileCartCount.classList.remove('hidden');
+                } else {
+                    cartCount.classList.add('hidden');
+                    mobileCartCount.classList.add('hidden');
+                }
+            }
+            
+            async handleLogin(e) {
+                e.preventDefault();
+                const username = document.getElementById('login-username').value;
+                const password = document.getElementById('login-password').value;
+                
+                if (this.authManager.login(username, password)) {
+                    this.updateUI();
+                    this.hideModal('login');
+                    Notifications.show('Вход выполнен успешно!');
+                    e.target.reset();
+                } else {
+                    Notifications.show('Ошибка входа. Проверьте данные.', 'error');
+                }
+            }
+            
+            async handleRegister(e) {
+                e.preventDefault();
+                
+                const formData = {
+                    name: document.getElementById('reg-name').value,
+                    surname: document.getElementById('reg-surname').value,
+                    patronymic: document.getElementById('reg-patronymic').value,
+                    login: document.getElementById('reg-login').value,
+                    email: document.getElementById('reg-email').value,
+                    password: document.getElementById('reg-password').value,
+                    passwordRepeat: document.getElementById('reg-password-repeat').value
+                };
+                
+                const result = this.authManager.register(formData);
+                
+                if (result.success) {
+                    this.updateUI();
+                    this.hideModal('register');
+                    Notifications.show('Регистрация прошла успешно!');
+                    e.target.reset();
+                } else {
+                    Object.keys(result.errors).forEach(field => {
+                        const errorElement = document.getElementById(`${field}-error`);
+                        if (errorElement) {
+                            errorElement.textContent = result.errors[field];
+                            errorElement.classList.remove('hidden');
+                        }
+                    });
+                }
+            }
+            
+            logout() {
+                this.authManager.logout();
+                this.updateUI();
+                this.showPage('about');
+                Notifications.show('Вы вышли из системы');
+            }
+            
+            filterProducts(category) {
+                this.currentCategory = category;
+                this.renderProducts();
+                
+                document.querySelectorAll('.category-filter').forEach(btn => {
+                    if (btn.getAttribute('data-category') === category) {
+                        btn.classList.remove('bg-white', 'border-gray-200', 'text-gray-700');
+                        btn.classList.add('bg-gradient-to-r', 'from-primary', 'to-secondary', 'text-white');
+                    } else {
+                        btn.classList.remove('bg-gradient-to-r', 'from-primary', 'to-secondary', 'text-white');
+                        btn.classList.add('bg-white', 'border-gray-200', 'text-gray-700');
+                    }
+                });
+            }
+            
+            renderProducts() {
+                let filteredProducts = this.products;
+                if (this.currentCategory !== 'all') {
+                    filteredProducts = this.products.filter(product => product.category === this.currentCategory);
+                }
+                
+                filteredProducts.sort((a, b) => {
+                    switch (this.currentSort) {
+                        case 'newest':
+                            return b.id - a.id;
+                        case 'year':
+                            return b.characteristics.year - a.characteristics.year;
+                        case 'name':
+                            return a.name.localeCompare(b.name);
+                        case 'price':
+                            return a.price - b.price;
+                        default:
+                            return 0;
+                    }
+                });
+                
+                const container = document.getElementById('products-container');
+                container.innerHTML = filteredProducts.map(product => `
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover-lift border border-gray-100">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-lg font-semibold text-dark mb-2">${product.name}</h3>
+                            <p class="text-gray-600 text-sm mb-4">${product.description}</p>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-xl font-bold text-primary">${Formatters.price(product.price)}</span>
+                                <span class="text-sm text-gray-500">В наличии: ${product.stock}</span>
+                            </div>
+                            <button class="add-to-cart-btn w-full bg-gradient-to-r from-primary to-secondary text-white py-2 rounded-xl font-semibold hover:shadow-lg transition-all duration-300 mb-2" data-id="${product.id}">
+                                Добавить в корзину
+                            </button>
+                            <button class="view-product-btn w-full bg-white border-2 border-gray-200 text-gray-700 py-2 rounded-xl font-semibold hover:border-primary hover:text-primary transition-all duration-300" data-id="${product.id}">
+                                Подробнее
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                container.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const productId = parseInt(e.target.getAttribute('data-id'));
+                        this.addToCart(productId);
+                    });
+                });
+                
+                container.querySelectorAll('.view-product-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const productId = parseInt(e.target.getAttribute('data-id'));
+                        this.showProductPage(productId);
+                    });
+                });
+            }
+            
+            renderProductDetails(productId) {
+                const product = this.products.find(p => p.id === productId);
+                const container = document.getElementById('product-details');
+                
+                if (!product) return;
+                
+                const characteristicsList = Object.entries(product.characteristics)
+                    .map(([key, value]) => {
+                        const label = this.getCharacteristicLabel(key);
+                        return `<li class="flex justify-between py-2 border-b border-gray-100 last:border-b-0">
+                            <span class="font-medium text-gray-700">${label}:</span>
+                            <span class="text-gray-900">${value}</span>
+                        </li>`;
+                    })
+                    .join('');
+                
+                container.innerHTML = `
+                    <div class="md:flex">
+                        <div class="md:w-1/2 p-8">
+                            <img src="${product.image}" alt="${product.name}" class="w-full h-96 object-cover rounded-2xl shadow-lg">
+                        </div>
+                        <div class="md:w-1/2 p-8">
+                            <h2 class="text-4xl font-bold text-dark mb-4">${product.name}</h2>
+                            <p class="text-gray-600 text-lg mb-8 leading-relaxed">${product.description}</p>
+                            <div class="mb-8">
+                                <h3 class="text-2xl font-semibold text-dark mb-6">Характеристики:</h3>
+                                <ul class="space-y-2">
+                                    ${characteristicsList}
+                                </ul>
+                            </div>
+                            <div class="flex items-center justify-between mb-8">
+                                <span class="text-4xl font-bold text-primary">${Formatters.price(product.price)}</span>
+                                <span class="text-gray-600 bg-gray-100 px-4 py-2 rounded-xl">В наличии: ${product.stock} шт.</span>
+                            </div>
+                            <button class="add-to-cart-detail-btn w-full bg-gradient-to-r from-primary to-secondary text-white py-4 rounded-xl font-semibold text-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 mb-4" data-id="${product.id}">
+                                Добавить в корзину
+                            </button>
+                            <button class="w-full bg-white border-2 border-gray-200 text-gray-700 py-4 rounded-xl font-semibold text-lg hover:border-primary hover:text-primary transition-all duration-300" onclick="app.showPage('catalog')">
+                                Вернуться к каталогу
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.querySelector('.add-to-cart-detail-btn').addEventListener('click', () => {
+                    this.addToCart(productId);
+                });
+            }
+            
+            getCharacteristicLabel(key) {
+                const labels = {
+                    country: 'Страна производства',
+                    year: 'Год выпуска',
+                    model: 'Модель',
+                    material: 'Материал',
+                    frets: 'Количество ладов',
+                    keys: 'Количество клавиш',
+                    voices: 'Количество голосов',
+                    configuration: 'Конфигурация',
+                    pads: 'Количество пэдов',
+                    sounds: 'Количество звуков',
+                    size: 'Размер',
+                    key: 'Строй',
+                    pickups: 'Звукосниматели',
+                    length: 'Длина',
+                    finish: 'Отделка',
+                    features: 'Особенности',
+                    age: 'Возраст',
+                    display: 'Дисплей'
+                };
+                return labels[key] || key;
+            }
+            
+            addToCart(productId) {
+                if (!this.authManager.isAuthenticated()) {
+                    Notifications.show('Для добавления товаров в корзину необходимо авторизоваться', 'error');
+                    this.showModal('login');
+                    return;
+                }
+                
+                if (this.cartManager.addProduct(productId, this.products)) {
+                    this.updateCartCount();
+                    Notifications.show('Товар добавлен в корзину!');
+                }
+            }
+            
+            renderCart() {
+                const cart = this.cartManager.getCart();
+                const container = document.getElementById('cart-items');
+                const emptyMessage = document.getElementById('empty-cart-message');
+                const summary = document.getElementById('cart-summary');
+                
+                if (cart.length === 0) {
+                    container.innerHTML = '';
+                    container.appendChild(emptyMessage.cloneNode(true));
+                    summary.classList.add('hidden');
+                    return;
+                }
+                
+                emptyMessage.classList.add('hidden');
+                container.innerHTML = '';
+                
+                let total = 0;
+                
+                cart.forEach(item => {
+                    const product = this.products.find(p => p.id === item.productId);
+                    if (!product) return;
+                    
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    
+                    const cartItem = document.createElement('div');
+                    cartItem.className = 'flex items-center border-b border-gray-200 py-6 last:border-b-0';
+                    cartItem.innerHTML = `
+                        <img src="${product.image}" alt="${product.name}" class="w-20 h-20 object-cover rounded-xl shadow-lg">
+                        <div class="ml-6 flex-grow">
+                            <h3 class="text-lg font-semibold text-dark mb-2">${product.name}</h3>
+                            <p class="text-gray-600">${Formatters.price(product.price)} x ${item.quantity}</p>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-3 bg-gray-100 rounded-xl px-3 py-2">
+                                <button class="decrease-quantity text-gray-500 hover:text-primary transition-colors duration-300" data-id="${product.id}">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <span class="text-gray-700 font-medium w-8 text-center">${item.quantity}</span>
+                                <button class="increase-quantity text-gray-500 hover:text-primary transition-colors duration-300" data-id="${product.id}">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <span class="text-xl font-semibold text-primary w-24 text-right">${Formatters.price(itemTotal)}</span>
+                            <button class="remove-from-cart text-red-500 hover:text-red-700 transition-colors duration-300 ml-4" data-id="${product.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(cartItem);
+                });
+                
+                document.getElementById('cart-total').textContent = Formatters.price(total);
+                summary.classList.remove('hidden');
+                
+                this.setupCartEventListeners();
+            }
+            
+            setupCartEventListeners() {
+                document.querySelectorAll('.increase-quantity').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const productId = parseInt(e.target.closest('button').getAttribute('data-id'));
+                        this.cartManager.updateQuantity(productId, 1);
+                        this.renderCart();
+                        this.updateCartCount();
+                    });
+                });
+                
+                document.querySelectorAll('.decrease-quantity').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const productId = parseInt(e.target.closest('button').getAttribute('data-id'));
+                        this.cartManager.updateQuantity(productId, -1);
+                        this.renderCart();
+                        this.updateCartCount();
+                    });
+                });
+                
+                document.querySelectorAll('.remove-from-cart').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const productId = parseInt(e.target.closest('button').getAttribute('data-id'));
+                        this.cartManager.removeProduct(productId);
+                        this.renderCart();
+                        this.updateCartCount();
+                        Notifications.show('Товар удален из корзины');
+                    });
+                });
+            }
+            
+            async handleCheckout() {
+                const password = document.getElementById('password-confirm').value;
+                const result = this.cartManager.createOrder(password);
+                
+                if (result.success) {
+                    document.getElementById('order-number').textContent = `#${result.order.id}`;
+                    document.getElementById('order-success-modal').classList.remove('hidden');
+                    document.getElementById('password-confirm').value = '';
+                    document.getElementById('password-error').classList.add('hidden');
+                    this.updateCartCount();
+                    Notifications.show('Заказ успешно оформлен!');
+                } else {
+                    document.getElementById('password-error').textContent = result.error;
+                    document.getElementById('password-error').classList.remove('hidden');
+                }
+            }
+            
+            renderOrders() {
+                const orders = this.cartManager.getOrders();
+                const container = document.getElementById('orders-list');
+                const emptyMessage = document.getElementById('empty-orders-message');
+                
+                if (orders.length === 0) {
+                    container.innerHTML = '';
+                    container.appendChild(emptyMessage.cloneNode(true));
+                    return;
+                }
+                
+                emptyMessage.classList.add('hidden');
+                container.innerHTML = orders.map(order => `
+                    <div class="border-b border-gray-200 py-6 last:border-b-0">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-semibold text-dark">Заказ #${order.id}</h3>
+                            <span class="text-gray-600 bg-gray-100 px-3 py-1 rounded-lg">${order.date}</span>
+                        </div>
+                        <div class="mb-4">
+                            <p class="text-gray-700 mb-1">Товаров: <span class="font-semibold">${order.items.reduce((sum, item) => sum + item.quantity, 0)}</span></p>
+                            <p class="text-gray-700">Сумма: <span class="font-semibold text-primary">${Formatters.price(order.total)}</span></p>
+                        </div>
+                        <div class="text-sm">
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full font-medium">Выполнен</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Инициализация приложения
+        const app = new HirasawaApp();
+        window.app = app;
+    </script>
+</body>
+</html>
